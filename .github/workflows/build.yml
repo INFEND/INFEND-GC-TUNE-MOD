@@ -1,0 +1,32 @@
+name: Build APK
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: android-actions/setup-android@v3
+      - run: sdkmanager 'platforms;android-35' 'build-tools;35.0.0'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.11.1'
+      - run: bash tests/run.sh
+      - run: gradle --no-daemon :app:assembleDebug :app:lintDebug
+      - run: cp app/build/outputs/apk/debug/app-debug.apk GC-Tune-ADB-Edition-0.2.0-debug.apk
+      - run: sha256sum GC-Tune-ADB-Edition-0.2.0-debug.apk > SHA256SUMS.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: GC-Tune-ADB-Edition-0.2.0-debug
+          path: |
+            GC-Tune-ADB-Edition-0.2.0-debug.apk
+            SHA256SUMS.txt
+          if-no-files-found: error
