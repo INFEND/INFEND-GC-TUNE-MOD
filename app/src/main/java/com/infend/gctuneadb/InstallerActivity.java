@@ -57,7 +57,7 @@ public final class InstallerActivity extends Activity {
         getWindow().setStatusBarColor(Color.BLACK);getWindow().setNavigationBarColor(Color.BLACK);
         ScrollView scroll=new ScrollView(this);scroll.setFillViewport(true);scroll.setBackgroundColor(Color.BLACK);
         scroll.setOnApplyWindowInsetsListener((v,i)->{v.setPadding(i.getSystemWindowInsetLeft(),i.getSystemWindowInsetTop(),i.getSystemWindowInsetRight(),i.getSystemWindowInsetBottom());return i;});
-        LinearLayout box=new LinearLayout(this);box.setOrientation(1);box.setPadding(dp(20),dp(20),dp(20),dp(24));scroll.addView(box);setContentView(scroll);
+        LinearLayout box=new LinearLayout(this);box.setOrientation(LinearLayout.VERTICAL);box.setPadding(dp(20),dp(20),dp(20),dp(24));scroll.addView(box);setContentView(scroll);
         button(box,"‹ Назад",()->{if(!busy)finish();});
         label(box,"Установщик APK",26,Color.WHITE);
         label(box,"APK · APKS · XAPK · APKM",15,0xffaaaaaa);
@@ -86,6 +86,7 @@ public final class InstallerActivity extends Activity {
     private void pick(){Intent i=new Intent(Intent.ACTION_OPEN_DOCUMENT).setType("*/*").addCategory(Intent.CATEGORY_OPENABLE);i.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);try{startActivityForResult(i,PICK);}catch(Exception e){show("Не удалось открыть выбор файла");}}
     @Override protected void onActivityResult(int req,int code,Intent data){super.onActivityResult(req,code,data);if(req==PICK&&code==RESULT_OK&&data!=null&&data.getData()!=null)select(data.getData());}
     private void select(Uri value){
+        uri=null;name=null;selected.setText("Файл не выбран");install.setEnabled(false);
         if(!"content".equals(value.getScheme())){show("Нужен файл из системного проводника");return;}
         String displayName=null;
         try(Cursor c=getContentResolver().query(value,new String[]{OpenableColumns.DISPLAY_NAME},null,null,null)){if(c!=null&&c.moveToFirst())displayName=c.getString(0);}catch(Exception ignored){}
