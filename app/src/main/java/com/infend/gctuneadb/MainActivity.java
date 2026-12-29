@@ -52,7 +52,7 @@ public final class MainActivity extends Activity {
         scroll.setOnApplyWindowInsetsListener((v,i)->{v.setPadding(i.getSystemWindowInsetLeft(),i.getSystemWindowInsetTop(),i.getSystemWindowInsetRight(),i.getSystemWindowInsetBottom());return i;});
         content=new LinearLayout(this);content.setOrientation(LinearLayout.VERTICAL);content.setPadding(dp(18),dp(16),dp(18),dp(24));scroll.addView(content);setContentView(scroll);
         label("INFEND · GC-Tune ADB Edition",25,Color.WHITE);
-        label("0.4.0 • независимая версия",13,0xffa1a1a1);
+        label("0.5.0 • независимая версия",13,0xffa1a1a1);
         heading("Установщик APK");
         button("Открыть установщик APK",()->startActivity(new Intent(this,InstallerActivity.class)));
         heading("Подключение");status=label("",15,Color.WHITE);
@@ -62,6 +62,10 @@ public final class MainActivity extends Activity {
             copy("ADB","adb shell pm grant com.infend.gctuneadb android.permission.WRITE_SECURE_SETTINGS");
             show("Команда скопирована. Выполни через доверенный ADB-клиент.");
         });
+        heading("Кастомизация и обновления");
+        button("Шрифты TTF / OTF и темы ITZ",()->startActivity(new Intent(this,CustomizationActivity.class)));
+        button("Модули настроек",()->startActivity(new Intent(this,ModuleActivity.class)));
+        button("Проверить обновления",()->startActivity(new Intent(this,UpdateActivity.class)));
         heading("Инструменты");
         button("Редактор настроек Android",()->startActivity(new Intent(this,SettingsEditorActivity.class)));
         button("Менеджер приложений",()->startActivity(new Intent(this,AppManagerActivity.class)));
@@ -94,8 +98,9 @@ public final class MainActivity extends Activity {
         Shizuku.addBinderReceivedListenerSticky(received);
         Shizuku.addBinderDeadListener(dead);
         refresh();
+        CustomizationActivity.applySavedFont(this,content);
     }
-    @Override protected void onResume(){super.onResume();if(status!=null)refresh();}
+    @Override protected void onResume(){super.onResume();if(status!=null){refresh();CustomizationActivity.applySavedFont(this,content);}}
     private int dp(int n){return Math.round(n*getResources().getDisplayMetrics().density);}
     private TextView label(String s,int size,int color){TextView t=new TextView(this);t.setText(s);t.setTextSize(size);t.setTextColor(color);t.setPadding(0,dp(5),0,dp(5));content.addView(t);return t;}
     private void heading(String s){TextView t=label(s,17,ACCENT);t.setPadding(0,dp(19),0,dp(6));}
@@ -159,7 +164,7 @@ public final class MainActivity extends Activity {
     private void openWriteSettings(){
         try{startActivity(new Intent(Settings.ACTION_MANAGE_WRITE_SETTINGS,android.net.Uri.parse("package:"+getPackageName())));}catch(Exception e){show("Экран разрешения недоступен: "+e.getMessage());}
     }
-    private void copyReport(){refresh();copy("Диагностика","GC-Tune ADB Edition 0.4.0\n"+status.getText()+"\n"+scales.getText()+"\n"+display.getText()+"\nПоследняя операция: "+result.getText());show("Отчёт скопирован. IMEI, серийный номер и аккаунты не включены.");}
+    private void copyReport(){refresh();copy("Диагностика","GC-Tune ADB Edition 0.5.0\n"+status.getText()+"\n"+scales.getText()+"\n"+display.getText()+"\nПоследняя операция: "+result.getText());show("Отчёт скопирован. IMEI, серийный номер и аккаунты не включены.");}
     private void chooseSetting(String k,String title,String[] labels,String[] values){
         if(!Settings.System.canWrite(this)){show("Сначала разреши изменение системных настроек.");return;}
         new AlertDialog.Builder(this).setTitle(title).setItems(labels,(d,i)->new AlertDialog.Builder(this).setTitle("Применить: "+labels[i]+"?").setMessage("Исходное значение сохраняется до восстановления.").setNegativeButton("Отмена",null).setPositiveButton("Применить",(a,b)->applyDisplay(k,values[i])).show()).setNegativeButton("Отмена",null).show();

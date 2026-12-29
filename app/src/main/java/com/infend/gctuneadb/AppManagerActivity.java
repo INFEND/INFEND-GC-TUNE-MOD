@@ -64,7 +64,7 @@ public final class AppManagerActivity extends Activity {
                 try{
                     if(w==0){Intent i=getPackageManager().getLaunchIntentForPackage(e.pkg);if(i==null)throw new IllegalStateException("Запуск недоступен");startActivity(i);}
                     else if(w==1)startActivity(new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS,Uri.parse("package:"+e.pkg)));
-                    else {((ClipboardManager)getSystemService(CLIPBOARD_SERVICE)).setPrimaryClip(ClipData.newPlainText("Пакет",e.pkg));Toast.makeText(this,"Скопировано",Toast.LENGTH_SHORT).show();}
+                    else {((android.content.ClipboardManager)getSystemService(CLIPBOARD_SERVICE)).setPrimaryClip(ClipData.newPlainText("Пакет",e.pkg));Toast.makeText(this,"Скопировано",Toast.LENGTH_SHORT).show();}
                 }catch(Exception ex){Toast.makeText(this,ex.getMessage(),Toast.LENGTH_LONG).show();}
             }).setNegativeButton("Закрыть",null).show();
     }

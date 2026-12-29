@@ -6,8 +6,25 @@ android {
         applicationId 'com.infend.gctuneadb'
         minSdk 26
         targetSdk 35
-        versionCode 4
-        versionName '0.4.0'
+        versionCode 5
+        versionName '0.5.0'
+    }
+    signingConfigs {
+        if (System.getenv('GC_SIGN_FILE')) {
+            stable {
+                storeFile file(System.getenv('GC_SIGN_FILE'))
+                storePassword System.getenv('GC_STORE_PASSWORD')
+                keyAlias System.getenv('GC_KEY_ALIAS')
+                keyPassword System.getenv('GC_KEY_PASSWORD')
+            }
+        }
+    }
+    buildTypes {
+        release {
+            if (System.getenv('GC_SIGN_FILE')) {
+                signingConfig signingConfigs.stable
+            }
+        }
     }
     buildFeatures { aidl true }
     compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
