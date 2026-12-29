@@ -8,3 +8,6 @@ java -cp "$OUT" com.infend.gctuneadb.SettingTransactionTest
 
 javac -encoding UTF-8 -d "$OUT" app/src/main/java/com/infend/gctuneadb/ApkStaging.java tests/ApkStagingTest.java
 java -cp "$OUT" com.infend.gctuneadb.ApkStagingTest
+
+javac -encoding UTF-8 -d "$OUT" app/src/main/java/com/infend/gctuneadb/SettingsCatalog.java tests/SettingsCatalogTest.java
+java -cp "$OUT" com.infend.gctuneadb.SettingsCatalogTest
