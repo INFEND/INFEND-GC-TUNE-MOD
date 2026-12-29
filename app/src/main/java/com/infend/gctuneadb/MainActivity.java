@@ -52,7 +52,9 @@ public final class MainActivity extends Activity {
         scroll.setOnApplyWindowInsetsListener((v,i)->{v.setPadding(i.getSystemWindowInsetLeft(),i.getSystemWindowInsetTop(),i.getSystemWindowInsetRight(),i.getSystemWindowInsetBottom());return i;});
         content=new LinearLayout(this);content.setOrientation(LinearLayout.VERTICAL);content.setPadding(dp(18),dp(16),dp(18),dp(24));scroll.addView(content);setContentView(scroll);
         label("INFEND · GC-Tune ADB Edition",25,Color.WHITE);
-        label("0.2.0 • независимая версия",13,0xffa1a1a1);
+        label("0.3.0 • независимая версия",13,0xffa1a1a1);
+        heading("Установщик APK");
+        button("Открыть установщик APK",()->startActivity(new Intent(this,InstallerActivity.class)));
         heading("Подключение");status=label("",15,Color.WHITE);
         button("Обновить диагностику",this::refresh);
         button("Разрешить настройки через Shizuku",this::requestGrant);
@@ -150,7 +152,7 @@ public final class MainActivity extends Activity {
     private void openWriteSettings(){
         try{startActivity(new Intent(Settings.ACTION_MANAGE_WRITE_SETTINGS,android.net.Uri.parse("package:"+getPackageName())));}catch(Exception e){show("Экран разрешения недоступен: "+e.getMessage());}
     }
-    private void copyReport(){refresh();copy("Диагностика","GC-Tune ADB Edition 0.2.0\n"+status.getText()+"\n"+scales.getText()+"\n"+display.getText()+"\nПоследняя операция: "+result.getText());show("Отчёт скопирован. IMEI, серийный номер и аккаунты не включены.");}
+    private void copyReport(){refresh();copy("Диагностика","GC-Tune ADB Edition 0.3.0\n"+status.getText()+"\n"+scales.getText()+"\n"+display.getText()+"\nПоследняя операция: "+result.getText());show("Отчёт скопирован. IMEI, серийный номер и аккаунты не включены.");}
     private void chooseSetting(String k,String title,String[] labels,String[] values){
         if(!Settings.System.canWrite(this)){show("Сначала разреши изменение системных настроек.");return;}
         new AlertDialog.Builder(this).setTitle(title).setItems(labels,(d,i)->new AlertDialog.Builder(this).setTitle("Применить: "+labels[i]+"?").setMessage("Исходное значение сохраняется до восстановления.").setNegativeButton("Отмена",null).setPositiveButton("Применить",(a,b)->applyDisplay(k,values[i])).show()).setNegativeButton("Отмена",null).show();
