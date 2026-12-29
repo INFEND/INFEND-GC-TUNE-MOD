@@ -31,12 +31,12 @@ jobs:
           gradle-version: '8.11.1'
       - run: bash tests/run.sh
       - run: gradle --no-daemon :app:assembleDebug :app:lintDebug
-      - run: cp app/build/outputs/apk/debug/app-debug.apk GC-Tune-ADB-Edition-0.5.0-debug.apk
-      - run: sha256sum GC-Tune-ADB-Edition-0.5.0-debug.apk > SHA256SUMS.txt
+      - run: cp app/build/outputs/apk/debug/app-debug.apk GC-Tune-ADB-Edition-0.6.0-debug.apk
+      - run: sha256sum GC-Tune-ADB-Edition-0.6.0-debug.apk > SHA256SUMS.txt
       - uses: actions/upload-artifact@v4
         with:
-          name: GC-Tune-ADB-Edition-0.5.0-debug
+          name: GC-Tune-ADB-Edition-0.6.0-debug
           path: |
-            GC-Tune-ADB-Edition-0.5.0-debug.apk
+            GC-Tune-ADB-Edition-0.6.0-debug.apk
             SHA256SUMS.txt
           if-no-files-found: error

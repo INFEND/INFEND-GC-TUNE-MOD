@@ -87,6 +87,7 @@ public final class SettingsEditorActivity extends Activity {
         }).show();
     }
     private void apply(SettingsCatalog.Item i,String value,boolean restore){
+        if(ProfileActivity.active(this)){show("Сначала восстанови активный профиль настроек.");return;}
         if(!permitted(i)){show("Нет разрешения");return;}
         try{
             if(!restore&&!backup().contains(i.id())){String original=read(i);if(!backup().edit().putString(i.id(),original==null?"__NULL__":original).commit())throw new IllegalStateException("Не удалось сохранить копию");}

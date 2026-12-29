@@ -29,11 +29,23 @@ public final class UpdateActivity extends Activity {
         label(box,"GitHub Releases · SHA-256 · проверка подписи\nУстановка только после подтверждения Android.",15);
         check=button(box,"Проверить обновления",this::check);
         download=button(box,"Скачать и установить",this::confirm);download.setEnabled(false);
+        button(box,"Автоматическая проверка обновлений",this::autoOptions);
         button(box,"Открыть релизы GitHub",()->{try{startActivity(new Intent(Intent.ACTION_VIEW,Uri.parse("https://github.com/"+REPO+"/releases")));}catch(Exception e){show("Браузер недоступен");}});
         result=label(box,"Нажми «Проверить обновления»",15);result.setTextIsSelectable(true);
     }
     private TextView label(LinearLayout b,String s,int size){TextView t=new TextView(this);t.setText(s);t.setTextSize(size);t.setTextColor(Color.WHITE);t.setPadding(0,12,0,12);b.addView(t);return t;}
     private Button button(LinearLayout b,String s,Runnable r){Button v=new Button(this);v.setText(s);v.setAllCaps(false);v.setOnClickListener(w->r.run());b.addView(v);return v;}
+    private void autoOptions(){
+        String[] options={"Выключить","Каждые 6 часов","Каждые 12 часов","Каждые 24 часа"};
+        long[] hours={0,6,12,24};
+        new AlertDialog.Builder(this).setTitle("Фоновая проверка релизов").setItems(options,(d,i)->{
+            if(i==0){UpdateCheckJob.schedule(this,0);show("Фоновая проверка отключена");return;}
+            boolean ok=UpdateCheckJob.schedule(this,hours[i]);
+            if(ok&&Build.VERSION.SDK_INT>=33&&checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS)!=PackageManager.PERMISSION_GRANTED)
+                requestPermissions(new String[]{android.Manifest.permission.POST_NOTIFICATIONS},91);
+            show(ok?"Проверка запланирована. Android может отложить её для экономии батареи.":"Не удалось запланировать");
+        }).setNegativeButton("Отмена",null).show();
+    }
     private HttpURLConnection connection(String address)throws IOException{
         URL u=new URL(address);
         if(!"https".equals(u.getProtocol()))throw new IOException("Небезопасный URL");

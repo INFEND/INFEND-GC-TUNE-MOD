@@ -19,6 +19,7 @@ public final class CustomizationActivity extends Activity {
     private final ExecutorService worker=Executors.newSingleThreadExecutor();
     private TextView sample,result;
     private File candidate;
+    private Uri selectedFont,selectedTheme;
     private boolean closed;
     @Override public void onCreate(Bundle b){
         super.onCreate(b);
@@ -32,9 +33,12 @@ public final class CustomizationActivity extends Activity {
         applySavedFont(this,sample);
         button(box,"Выбрать шрифт",()->pick(FONT));
         button(box,"Применить на главном экране",this::saveFont);
-        button(box,"Сбросить шрифт",()->{fontFile(this).delete();sample.setTypeface(Typeface.DEFAULT);if(candidate!=null)candidate.delete();candidate=null;show("Стандартный шрифт восстановлен");});
+        button(box,"Открыть TTF / OTF в штатных темах",()->openInThemes(selectedFont));
+        button(box,"Настройки экрана и шрифта",()->{try{startActivity(new Intent(android.provider.Settings.ACTION_DISPLAY_SETTINGS));}catch(Exception e){show("Настройки недоступны");}});
+        button(box,"Сбросить шрифт",()->{fontFile(this).delete();sample.setTypeface(Typeface.DEFAULT);if(candidate!=null)candidate.delete();candidate=null;selectedFont=null;show("Стандартный шрифт восстановлен");});
         label(box,"Темы ITZ",20);
         button(box,"Посмотреть содержимое ITZ",()->pick(THEME));
+        button(box,"Открыть выбранный ITZ в штатных темах",()->openInThemes(selectedTheme));
         button(box,"Открыть штатные темы Vivo",()->{
             for(String p:new String[]{"com.bbk.theme","com.vivo.theme"})try{Intent i=getPackageManager().getLaunchIntentForPackage(p);if(i!=null){startActivity(i);return;}}catch(Exception ignored){}
             show("Штатное приложение тем не найдено или не имеет доступного экрана запуска.");
@@ -50,6 +54,7 @@ public final class CustomizationActivity extends Activity {
         if(code!=RESULT_OK||data==null||data.getData()==null||(req!=FONT&&req!=THEME))return;
         Uri uri=data.getData();String file=name(uri);String lower=file.toLowerCase(Locale.ROOT);
         if(req==FONT&&!lower.endsWith(".ttf")&&!lower.endsWith(".otf")||req==THEME&&!lower.endsWith(".itz")){show("Неверный формат файла");return;}
+        if(req==FONT)selectedFont=null;else selectedTheme=null;
         show("Чтение: "+file);
         worker.execute(()->{
             File tmp=null;
@@ -58,15 +63,31 @@ public final class CustomizationActivity extends Activity {
                 if(req==FONT){
                     tmp=File.createTempFile("font-",".tmp",getCacheDir());try(OutputStream out=new FileOutputStream(tmp)){copy(in,out,FONT_LIMIT);}
                     Typeface face=Typeface.createFromFile(tmp);File ready=tmp;tmp=null;
-                    runOnUiThread(()->{if(closed){ready.delete();return;}if(candidate!=null)candidate.delete();candidate=ready;sample.setTypeface(face);show("Шрифт загружен: "+file+" · "+ready.length()+" байт");});
+                    runOnUiThread(()->{if(closed){ready.delete();return;}if(candidate!=null)candidate.delete();candidate=ready;selectedFont=uri;sample.setTypeface(face);show("Шрифт загружен: "+file+" · "+ready.length()+" байт");});
                 }else{
                     tmp=File.createTempFile("theme-",".itz",getCacheDir());try(OutputStream out=new FileOutputStream(tmp)){copy(in,out,THEME_LIMIT);}
                     StringBuilder list=new StringBuilder();int n=0;
                     try(ZipFile zip=new ZipFile(tmp)){Enumeration<? extends ZipEntry> entries=zip.entries();while(entries.hasMoreElements()){ZipEntry entry=entries.nextElement();if(++n>4096)throw new IOException("Слишком много записей");if(n<=60)list.append(entry.getName()).append(" · ").append(entry.getSize()).append(" B\n");}}
-                    String message=file+"\nЗаписей: "+n+"\n"+list+(n>60?"…":"");runOnUiThread(()->show(message));
+                    String message=file+"\nЗаписей: "+n+"\n"+list+(n>60?"…":"");runOnUiThread(()->{if(!closed){selectedTheme=uri;show(message);}});
                 }
             }catch(Exception e){String message="Ошибка импорта: "+e.getMessage();runOnUiThread(()->show(message));}finally{if(tmp!=null)tmp.delete();}
         });
+    }
+    private void openInThemes(Uri uri){
+        if(uri==null){show("Сначала выбери и проверь файл");return;}
+        String type=getContentResolver().getType(uri);
+        if(type==null)type="application/octet-stream";
+        for(String p:new String[]{"com.bbk.theme","com.vivo.theme"}){
+            Intent intent=new Intent(Intent.ACTION_VIEW).setDataAndType(uri,type).setPackage(p)
+                .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+            try{
+                if(intent.resolveActivity(getPackageManager())!=null){
+                    intent.setClipData(ClipData.newRawUri("Выбранный ресурс",uri));
+                    startActivity(intent);show("Файл передан штатному приложению. Применение зависит от Vivo.");return;
+                }
+            }catch(Exception ignored){}
+        }
+        show("Vivo не предоставляет доступный обработчик этого файла. Автоматическое системное применение недоступно.");
     }
     private static void copy(InputStream in,OutputStream out,long limit)throws IOException{byte[] b=new byte[16384];long total=0;int n;while((n=in.read(b))!=-1){total+=n;if(total>limit)throw new IOException("Превышен лимит размера");out.write(b,0,n);}if(total==0)throw new IOException("Пустой файл");}
     private void saveFont(){

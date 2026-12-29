@@ -17,6 +17,7 @@ public final class ModuleActivity extends Activity {
         LinearLayout box=new LinearLayout(this);box.setOrientation(LinearLayout.VERTICAL);box.setPadding(24,24,24,24);scroll.addView(box);setContentView(scroll);
         button(box,"‹ Назад",this::finish);label(box,"Модули",25);
         label(box,"Встроенные пресеты анимаций. Оригинальные скриптовые модули GC-Tune не выполняются. Не смешивай изменения с редактором до восстановления.",15);
+        button(box,"Импорт / экспорт JSON-профилей",()->startActivity(new Intent(this,ProfileActivity.class)));
         button(box,"Быстрые анимации · 0,5×",()->confirm("0.5"));
         button(box,"Плавные анимации · 1,5×",()->confirm("1.5"));
         button(box,"Минимум анимаций · 0×",()->confirm("0"));
@@ -32,6 +33,7 @@ public final class ModuleActivity extends Activity {
         new AlertDialog.Builder(this).setTitle(value==null?"Восстановить настройки?":"Применить пресет "+value+"×?").setNegativeButton("Отмена",null).setPositiveButton("Подтвердить",(d,w)->apply(value)).show();
     }
     private void apply(String v){
+        if(ProfileActivity.active(this)){result.setText("Сначала восстанови активный профиль настроек.");return;}
         SharedPreferences p=backup();
         try{
             if(v!=null&&!p.getBoolean("saved",false)){SharedPreferences.Editor e=p.edit().putBoolean("saved",true);for(String k:KEYS){String old=Settings.Global.getString(getContentResolver(),k);e.putString(k,old==null?"__NULL__":old);}if(!e.commit())throw new IllegalStateException("Ошибка резервного копирования");}

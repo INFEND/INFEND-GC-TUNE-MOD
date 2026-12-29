@@ -52,7 +52,7 @@ public final class MainActivity extends Activity {
         scroll.setOnApplyWindowInsetsListener((v,i)->{v.setPadding(i.getSystemWindowInsetLeft(),i.getSystemWindowInsetTop(),i.getSystemWindowInsetRight(),i.getSystemWindowInsetBottom());return i;});
         content=new LinearLayout(this);content.setOrientation(LinearLayout.VERTICAL);content.setPadding(dp(18),dp(16),dp(18),dp(24));scroll.addView(content);setContentView(scroll);
         label("INFEND · GC-Tune ADB Edition",25,Color.WHITE);
-        label("0.5.0 • независимая версия",13,0xffa1a1a1);
+        label("0.6.0 • независимая версия",13,0xffa1a1a1);
         heading("Установщик APK");
         button("Открыть установщик APK",()->startActivity(new Intent(this,InstallerActivity.class)));
         heading("Подключение");status=label("",15,Color.WHITE);
@@ -65,6 +65,7 @@ public final class MainActivity extends Activity {
         heading("Кастомизация и обновления");
         button("Шрифты TTF / OTF и темы ITZ",()->startActivity(new Intent(this,CustomizationActivity.class)));
         button("Модули настроек",()->startActivity(new Intent(this,ModuleActivity.class)));
+        button("Импорт и экспорт профилей",()->startActivity(new Intent(this,ProfileActivity.class)));
         button("Проверить обновления",()->startActivity(new Intent(this,UpdateActivity.class)));
         heading("Инструменты");
         button("Редактор настроек Android",()->startActivity(new Intent(this,SettingsEditorActivity.class)));
@@ -164,12 +165,13 @@ public final class MainActivity extends Activity {
     private void openWriteSettings(){
         try{startActivity(new Intent(Settings.ACTION_MANAGE_WRITE_SETTINGS,android.net.Uri.parse("package:"+getPackageName())));}catch(Exception e){show("Экран разрешения недоступен: "+e.getMessage());}
     }
-    private void copyReport(){refresh();copy("Диагностика","GC-Tune ADB Edition 0.5.0\n"+status.getText()+"\n"+scales.getText()+"\n"+display.getText()+"\nПоследняя операция: "+result.getText());show("Отчёт скопирован. IMEI, серийный номер и аккаунты не включены.");}
+    private void copyReport(){refresh();copy("Диагностика","GC-Tune ADB Edition 0.6.0\n"+status.getText()+"\n"+scales.getText()+"\n"+display.getText()+"\nПоследняя операция: "+result.getText());show("Отчёт скопирован. IMEI, серийный номер и аккаунты не включены.");}
     private void chooseSetting(String k,String title,String[] labels,String[] values){
         if(!Settings.System.canWrite(this)){show("Сначала разреши изменение системных настроек.");return;}
         new AlertDialog.Builder(this).setTitle(title).setItems(labels,(d,i)->new AlertDialog.Builder(this).setTitle("Применить: "+labels[i]+"?").setMessage("Исходное значение сохраняется до восстановления.").setNegativeButton("Отмена",null).setPositiveButton("Применить",(a,b)->applyDisplay(k,values[i])).show()).setNegativeButton("Отмена",null).show();
     }
     private void applyDisplay(String k,String v){
+        if(ProfileActivity.active(this)){show("Сначала восстанови активный профиль настроек.");return;}
         if(!Settings.System.canWrite(this)){show("Разрешение WRITE_SETTINGS не выдано.");return;}
         SharedPreferences p=getPreferences(0);
         try{
@@ -178,6 +180,7 @@ public final class MainActivity extends Activity {
         }catch(Exception e){showError(e);}refresh();
     }
     private void restoreDisplay(){
+        if(ProfileActivity.active(this)){show("Сначала восстанови активный профиль настроек.");return;}
         if(!Settings.System.canWrite(this)){show("Разрешение WRITE_SETTINGS не выдано.");return;}
         SharedPreferences p=getPreferences(0);
         java.util.ArrayList<String> keys=new java.util.ArrayList<>(),values=new java.util.ArrayList<>();
@@ -188,6 +191,7 @@ public final class MainActivity extends Activity {
         }).show();
     }
     private void applyScales(String v,boolean restore){
+        if(ProfileActivity.active(this)){show("Сначала восстанови активный профиль настроек.");return;}
         SharedPreferences p=getPreferences(0);
         try{
             if(!restore&&!p.getBoolean("saved",false)){SharedPreferences.Editor ed=p.edit().putBoolean("saved",true);for(String k:KEYS){String before=read(k);ed.putString(k,before==null?"__NULL__":before);}if(!ed.commit())throw new IllegalStateException("Не удалось сохранить исходные значения");}
